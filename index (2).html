@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حكايات">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>حكايات</title>
+<style>
+:root{--bg:#0d1a1e;--card:#15282d;--card2:#1b3238;--line:#26424a;--ink:#eef4f5;--dim:#9db3b8;--gold:#e2b45f;--ok:#4fbf8b;--warn:#e08a4f;--bad:#d9615b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+body{padding:0 0 32px}
+header{position:sticky;top:0;z-index:5;background:rgba(13,26,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:640px;margin:0 auto}
+.hd img{width:34px;height:34px;border-radius:9px}
+.hd b{font-size:18px;letter-spacing:.3px}
+.hd .sp{flex:1}
+.hd button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:6px 10px;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+h1{font-size:20px;margin:6px 0 4px}
+h2{font-size:16px;margin:0 0 10px}
+p{margin:6px 0}
+.muted{color:var(--dim);font-size:14px}
+label{display:block;font-size:14px;color:var(--dim);margin:12px 0 6px}
+textarea,input,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+button.primary{width:100%;margin-top:14px;background:var(--gold);color:#20180a;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700}
+button.primary:disabled{opacity:.5}
+button.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.ep{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.ep .t{flex:1;min-width:0}
+.ep .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+.chip.draft{color:#20180a;background:var(--gold);border-color:var(--gold)}
+.chip.run{color:#0b2018;background:var(--ok);border-color:var(--ok)}
+.chip.done{color:#08201a;background:#7fe0b4;border-color:#7fe0b4}
+.chip.bad{color:#fff;background:var(--bad);border-color:var(--bad)}
+.scene{display:flex;gap:12px;align-items:flex-start;margin:12px 0;padding-top:12px;border-top:1px solid var(--line)}
+.scene img{width:112px;height:63px;object-fit:cover;border-radius:10px;background:#000;flex:none}
+.scene .n{flex:1}
+.scene .n b{display:block;font-size:14px;color:var(--gold)}
+.line{background:var(--card2);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
+audio{width:100%;margin-top:10px}
+.center{text-align:center}
+.big{font-size:44px;line-height:1;margin:6px 0}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1.2em}
+.pill{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-inline-start:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <img src="icon-192.png" alt="">
+  <b>حكايات</b>
+  <span class="sp"></span>
+  <button id="logout" hidden>خروج</button>
+</div></header>
+<main>
+  <section id="setup" hidden>
+    <div class="card">
+      <h1>اختار كود دخول</h1>
+      <p class="muted">الكود ده هو اللي هيفتح التطبيق من أي جهاز. اختاره وافتكره، مفيش استرجاع تلقائي.</p>
+      <label for="p1">الكود</label>
+      <input id="p1" type="password" inputmode="numeric" autocomplete="new-password">
+      <label for="p2">اكتبه تاني</label>
+      <input id="p2" type="password" inputmode="numeric" autocomplete="new-password">
+      <p class="err" id="setup-missing" hidden>اللينك ده ناقص. افتح اللينك اللي اتبعتلك كامل، أو اطلب لينك جديد.</p>
+      <button class="primary" id="setup-go">حفظ وفتح التطبيق</button>
+      <p class="err" id="setup-err"></p>
+    </div>
+  </section>
+
+  <section id="login" hidden>
+    <div class="card">
+      <h1>كود الدخول</h1>
+      <p class="muted">اكتب كود الدخول اللي اخترته.</p>
+      <label for="code">الكود</label>
+      <input id="code" type="password" inputmode="numeric" autocomplete="current-password">
+      <button class="primary" id="login-go">دخول</button>
+      <p class="err" id="login-err"></p>
+    </div>
+  </section>
+
+  <section id="home" hidden>
+    <div class="row" style="margin-bottom:12px">
+      <button class="primary" id="new-ep" style="margin:0">+ حلقة جديدة</button>
+    </div>
+    <div id="list"></div>
+    <p class="muted center" id="list-empty" hidden>مفيش حلقات لسه.</p>
+  </section>
+
+  <section id="new" hidden>
+    <div class="card">
+      <h1>حلقة جديدة</h1>
+      <p class="muted">اكتب الفكرة بجملة أو جملتين. إحنا نكتب السيناريو والمشاهد والصوت، وتراجعهم قبل التحريك.</p>
+      <label for="idea">الفكرة</label>
+      <textarea id="idea" placeholder="مثال: سيدنا يونس والحوت، للأطفال من ٧ لـ ١٠"></textarea>
+      <label for="age">السن</label>
+      <select id="age"><option>٧–١٠</option><option>٤–٦</option><option>١١–١٣</option></select>
+      <button class="primary" id="create-go">ابعت الفكرة</button>
+      <p class="err" id="new-err"></p>
+    </div>
+  </section>
+
+  <section id="ep" hidden></section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var BACKEND = 'https://script.google.com/macros/s/AKfycbzDzgAjkMNvDyMSVQEPCmgtwEZmEJO6uCS8P4el4dqgON6Y7DHyzTqIOVoziEr6Yi8h/exec';
+  var state = {code: sessionStorage.getItem('hk-code') || '', id: null, timer: null, busy: false};
+
+  function $(id) { return document.getElementById(id); }
+  function show(id) {
+    ['setup', 'login', 'home', 'new', 'ep'].forEach(function (s) { $(s).hidden = (s !== id); });
+    $('logout').hidden = (id === 'setup' || id === 'login');
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]; }); }
+
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function hash(text) {
+    var data = new TextEncoder().encode(String(text));
+    return crypto.subtle.digest('SHA-256', data).then(hex);
+  }
+
+  function api(action, params) {
+    return new Promise(function (resolve, reject) {
+      var cb = 'hk' + Math.random().toString(36).slice(2);
+      var q = new URLSearchParams(Object.assign({action: action, callback: cb, code: state.code, t: Date.now()}, params || {}));
+      var s = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function () { finish(); reject(new Error('الاتصال ضاع، جرّب تاني')); }, 25000);
+      function finish() { if (done) return; done = true; clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+      window[cb] = function (data) { finish(); resolve(data); };
+      s.onerror = function () { finish(); reject(new Error('الاتصال ضاع، جرّب تاني')); };
+      s.src = BACKEND + '?' + q.toString();
+      document.body.appendChild(s);
+    });
+  }
+
+  function post(body) {
+    return fetch(BACKEND, {
+      method: 'POST', mode: 'cors',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(Object.assign({code: state.code}, body))
+    }).then(function (r) { return r.json(); });
+  }
+
+  function shrinkImage(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('الصورة مش مقروءة')); };
+      img.src = url;
+    });
+  }
+
+  function readBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(',')[1]); };
+      r.onerror = function () { reject(new Error('الملف مش مقروء')); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  function chipFor(ep) {
+    if (ep.state === 'done' || ep.stage === 'done') return '<span class="chip done">جاهزة</span>';
+    if (ep.stage === 'failed') return '<span class="chip bad">مشكلة</span>';
+    if (ep.state === 'draft') return '<span class="chip draft">محتاجة موافقتك</span>';
+    if (ep.state === 'approved') return '<span class="chip run">بتتحرك</span>';
+    return '<span class="chip">بنكتبها</span>';
+  }
+
+  function renderList(eps) {
+    var box = $('list');
+    $('list-empty').hidden = eps.length > 0;
+    box.innerHTML = eps.map(function (ep) {
+      return '<div class="ep" data-id="' + esc(ep.id) + '">' +
+        '<div class="t"><b>' + esc(ep.title || ep.id) + '</b>' +
+        '<span class="muted">' + esc(ep.seconds ? ep.seconds + ' ثانية' : ep.detail || '') + '</span></div>' +
+        chipFor(ep) + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.ep'), function (el) {
+      el.onclick = function () { openEpisode(el.getAttribute('data-id')); };
+    });
+  }
+
+  function loadList() {
+    return api('list').then(function (r) {
+      if (!r.ok) throw new Error(r.error || 'خطأ');
+      renderList(r.episodes || []);
+    }).catch(function (e) {
+      if (/wrong code|code required|not set up/i.test(e.message)) { sessionStorage.removeItem('hk-code'); state.code = ''; show('login'); }
+      throw e;
+    });
+  }
+
+  function openEpisode(id) {
+    state.id = id;
+    show('ep');
+    $('ep').innerHTML = '<div class="card"><p class="muted">بنحمّل الحلقة...</p></div>';
+    api('get', {id: id}).then(function (r) {
+      if (!r.ok) throw new Error(r.error || 'خطأ');
+      renderEpisode(r.episode);
+    }).catch(function (e) {
+      $('ep').innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>';
+    });
+  }
+
+  function renderEpisode(ep) {
+    var html = '<div class="card">';
+    html += '<div class="row" style="justify-content:space-between;align-items:center"><h1 style="margin:0">' + esc(ep.title) + '</h1>' + chipFor(ep) + '</div>';
+    html += '<p class="muted">' + esc(ep.idea) + '</p>';
+    if (ep.state === 'idea') {
+      html += '<p>وصلتنا الفكرة. بنكتب السيناريو والمشاهد دلوقتي، والصفحة بتتحدّث لوحدها.</p>';
+    }
+    if (ep.state === 'idea' || ep.state === 'draft') {
+      html += '<h2 style="margin-top:16px">السيناريو</h2>';
+      html += '<p class="muted">اكتب كل سطر في سطر. ده اللي الراوي هيقوله.</p>';
+      html += '<textarea id="own-script" style="min-height:120px">' + esc((ep.script || []).join('\n')) + '</textarea>';
+      html += '<div class="row" style="margin-top:8px"><button class="ghost" id="save-script">حفظ السيناريو</button></div>';
+      html += '<h2 style="margin-top:18px">صور المشاهد</h2>';
+      (ep.scenes || []).forEach(function (s, i) {
+        html += '<div class="scene">' + (s.thumb ? '<img id="thumb-' + (i + 1) + '" src="' + s.thumb + '" alt="">' : '<img id="thumb-' + (i + 1) + '" alt="">') +
+          '<div class="n"><b>مشهد ' + (i + 1) + '</b><span class="muted">' + esc(s.label || '') + '</span>' +
+          '<div><label class="muted" style="margin:6px 0 2px">صورة المشهد</label>' +
+          '<input type="file" accept="image/*" data-scene="' + (i + 1) + '"></div></div></div>';
+      });
+      html += '<h2 style="margin-top:18px">أصوات السطور</h2>';
+      html += '<p class="muted">ارفع تسجيلك لكل سطر لو عايز صوتك، أو سيبها ونستخدم صوت الراوي المحفوظ.</p>';
+      (ep.script || []).forEach(function (line, i) {
+        html += '<div class="line"><div>' + esc(line) + '</div>' +
+          '<input type="file" accept="audio/*" data-line="l' + (i + 1) + '" style="margin-top:8px"></div>';
+      });
+      if (ep.voice) html += '<audio controls preload="none" src="' + ep.voice + '"></audio>';
+      html += '<p class="err" id="up-status"></p>';
+      html += '<button class="primary" id="approve-go">تمام، ابدأ التحريك</button><p class="err" id="approve-err"></p>';
+    }
+    if (ep.state === 'approved' && ep.stage !== 'done') {
+      var stageText = {waiting: 'مستنية الجهاز يبدأ', rendering: 'بتتحرك', assembling: 'بنجمّع الحلقة'}[ep.stage] || 'شغالة';
+      html += '<p class="big center">🎬</p><p class="center">' + esc(stageText) + '</p>' + (ep.detail ? '<p class="muted center">' + esc(ep.detail) + '</p>' : '');
+    }
+    if (ep.video) {
+      html += '<p class="big center">✅</p><p class="center">الحلقة جاهزة' + (ep.seconds ? ' · ' + esc(ep.seconds) + ' ثانية' : '') + '</p>' +
+        '<button class="primary" id="watch">شاهد الحلقة</button>' +
+        '<p class="muted center" style="margin-top:8px">بتفتح في Drive بحسابك، ومش بتتنزّل على الجهاز.</p>';
+    }
+    html += '</div><div class="row"><button class="ghost" id="back">رجوع</button></div>';
+    $('ep').innerHTML = html;
+    $('back').onclick = function () { clearInterval(state.timer); show('home'); loadList().catch(function () {}); };
+    if ($('save-script')) $('save-script').onclick = saveScript;
+    Array.prototype.forEach.call($('ep').querySelectorAll('input[data-scene]'), function (input) {
+      input.onchange = function () { uploadScene(input, ep.id); };
+    });
+    Array.prototype.forEach.call($('ep').querySelectorAll('input[data-line]'), function (input) {
+      input.onchange = function () { uploadVoice(input, ep.id); };
+    });
+    if ($('approve-go')) $('approve-go').onclick = approve;
+    if ($('watch')) $('watch').onclick = function () { window.open(ep.video, '_blank'); };
+    clearInterval(state.timer);
+    if (ep.state !== 'done' && !ep.video) {
+      state.timer = setInterval(function () {
+        api('get', {id: ep.id}).then(function (r) {
+          if (r.ok && state.id === ep.id) {
+            var next = r.episode;
+            if (next.state !== ep.state || next.stage !== ep.stage || next.video !== ep.video || next.detail !== ep.detail) {
+              clearInterval(state.timer);
+              renderEpisode(next);
+            }
+          }
+        }).catch(function () {});
+      }, 6000);
+    }
+  }
+
+  function status(text, bad) {
+    var el = $('up-status');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = bad ? 'var(--bad)' : 'var(--dim)';
+  }
+
+  function saveScript() {
+    var lines = ($('own-script').value || '').split('\n').map(function (t) { return t.trim(); })
+      .filter(function (t) { return t.length; });
+    if (!lines.length) { status('اكتب سطر واحد على الأقل', true); return; }
+    status('بنحفظ السيناريو...');
+    post({action: 'script', id: state.id, lines: lines})
+      .then(function (r) { if (!r.ok) throw new Error(r.error || 'خطأ'); status('اتحفظ السيناريو (' + r.lines + ' سطور)'); return refresh(); })
+      .catch(function (e) { status(e.message, true); });
+  }
+
+  function uploadScene(input, id) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var index = Number(input.getAttribute('data-scene'));
+    status('بنضغط الصورة...');
+    shrinkImage(file)
+      .then(function (b64) { status('بنرفع صورة المشهد ' + index + '...'); return post({action: 'scene', id: id, index: index, data: b64}); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.error || 'خطأ');
+        status('صورة المشهد ' + index + ' اتظبطت');
+        var thumb = $('thumb-' + index);
+        if (thumb) thumb.src = URL.createObjectURL(file);
+      })
+      .catch(function (e) { status(e.message, true); });
+  }
+
+  function uploadVoice(input, id) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var line = input.getAttribute('data-line');
+    if (file.size > 4 * 1024 * 1024) { status('التسجيل كبير أوي، خليه أقصر', true); return; }
+    status('بنرفع صوت ' + line + '...');
+    readBase64(file)
+      .then(function (b64) { return post({action: 'voice', id: id, line: line, data: b64}); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error || 'خطأ'); status('صوت ' + line + ' اتحفظ'); })
+      .catch(function (e) { status(e.message, true); });
+  }
+
+  function refresh() {
+    return api('get', {id: state.id}).then(function (r) { if (r.ok) renderEpisode(r.episode); });
+  }
+
+  function approve() {
+    var btn = $('approve-go');
+    btn.disabled = true;
+    api('approve', {id: state.id}).then(function (r) {
+      if (!r.ok) throw new Error(r.error || 'خطأ');
+      renderEpisode(r.episode);
+    }).catch(function (e) {
+      btn.disabled = false;
+      $('approve-err').textContent = e.message;
+    });
+  }
+
+  function create() {
+    var idea = $('idea').value.trim();
+    if (idea.length < 8) { $('new-err').textContent = 'اكتب فكرة أوضح شوية.'; return; }
+    $('create-go').disabled = true;
+    api('create', {idea: idea, age: $('age').value}).then(function (r) {
+      if (!r.ok) throw new Error(r.error || 'خطأ');
+      $('idea').value = '';
+      $('new-err').textContent = '';
+      openEpisode(r.episode.id);
+    }).catch(function (e) {
+      $('new-err').textContent = e.message;
+    }).then(function () { $('create-go').disabled = false; });
+  }
+
+  function login() {
+    var value = $('code').value.trim();
+    if (!value) return;
+    $('login-go').disabled = true;
+    hash(value).then(function (h) {
+      state.code = h;
+      sessionStorage.setItem('hk-code', h);
+      return loadList().then(function () { show('home'); $('code').value = ''; $('login-err').textContent = ''; });
+    }).catch(function (e) {
+      sessionStorage.removeItem('hk-code');
+      state.code = '';
+      $('login-err').textContent = /wrong code/.test(e.message) ? 'الكود غلط.' : e.message;
+    }).then(function () { $('login-go').disabled = false; });
+  }
+
+  function setupToken() {
+    return (location.hash.match(/s=([A-Za-z0-9_-]+)/) || [])[1] || '';
+  }
+
+  function setupBlocked() {
+    if (setupToken()) return false;
+    $('setup-missing').hidden = false;
+    $('setup-go').disabled = true;
+    return true;
+  }
+
+  function setup() {
+    if (setupBlocked()) return;
+    var a = $('p1').value.trim(), b = $('p2').value.trim();
+    if (a.length < 4) { $('setup-err').textContent = 'الكود ٤ أرقام أو حروف على الأقل.'; return; }
+    if (a !== b) { $('setup-err').textContent = 'الكودين مش زي بعض.'; return; }
+    var token = setupToken();
+    $('setup-go').disabled = true;
+    hash(a).then(function (h) {
+      return api('setup', {token: token, code: h});
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.error || 'خطأ');
+      history.replaceState(null, '', location.pathname);
+      state.code = null;
+      return hash(a);
+    }).then(function (h) {
+      state.code = h;
+      sessionStorage.setItem('hk-code', h);
+      return loadList();
+    }).then(function () { show('home'); })
+      .catch(function (e) { $('setup-err').textContent = e.message; })
+      .then(function () { $('setup-go').disabled = false; });
+  }
+
+  $('login-go').onclick = login;
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  $('setup-go').onclick = setup;
+  $('new-ep').onclick = function () { show('new'); $('idea').focus(); };
+  $('create-go').onclick = create;
+  $('logout').onclick = function () {
+    sessionStorage.removeItem('hk-code');
+    state.code = '';
+    clearInterval(state.timer);
+    show('login');
+  };
+
+  api('ping').then(function (r) {
+    if (!r.ok) throw new Error('الخادم مش جاهز');
+    if (r.setup === false) { show('setup'); setupBlocked(); return; }
+    if (!state.code) { show('login'); return; }
+    return loadList().then(function () { show('home'); });
+  }).catch(function (e) {
+    show('login');
+    $('login-err').textContent = e.message;
+  });
+})();
+</script>
+</body>
+</html>
