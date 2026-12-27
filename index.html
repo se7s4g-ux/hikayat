@@ -71,6 +71,7 @@ audio{width:100%;margin-top:10px}
       <input id="p1" type="password" inputmode="numeric" autocomplete="new-password">
       <label for="p2">اكتبه تاني</label>
       <input id="p2" type="password" inputmode="numeric" autocomplete="new-password">
+      <p class="err" id="setup-missing" hidden>اللينك ده ناقص. افتح اللينك اللي اتبعتلك كامل، أو اطلب لينك جديد.</p>
       <button class="primary" id="setup-go">حفظ وفتح التطبيق</button>
       <p class="err" id="setup-err"></p>
     </div>
@@ -281,11 +282,23 @@ audio{width:100%;margin-top:10px}
     }).then(function () { $('login-go').disabled = false; });
   }
 
+  function setupToken() {
+    return (location.hash.match(/s=([A-Za-z0-9_-]+)/) || [])[1] || '';
+  }
+
+  function setupBlocked() {
+    if (setupToken()) return false;
+    $('setup-missing').hidden = false;
+    $('setup-go').disabled = true;
+    return true;
+  }
+
   function setup() {
+    if (setupBlocked()) return;
     var a = $('p1').value.trim(), b = $('p2').value.trim();
     if (a.length < 4) { $('setup-err').textContent = 'الكود ٤ أرقام أو حروف على الأقل.'; return; }
     if (a !== b) { $('setup-err').textContent = 'الكودين مش زي بعض.'; return; }
-    var token = (location.hash.match(/s=([A-Za-z0-9_-]+)/) || [])[1] || '';
+    var token = setupToken();
     $('setup-go').disabled = true;
     hash(a).then(function (h) {
       return api('setup', {token: token, code: h});
@@ -317,7 +330,7 @@ audio{width:100%;margin-top:10px}
 
   api('ping').then(function (r) {
     if (!r.ok) throw new Error('الخادم مش جاهز');
-    if (r.setup === false) { show('setup'); return; }
+    if (r.setup === false) { show('setup'); setupBlocked(); return; }
     if (!state.code) { show('login'); return; }
     return loadList().then(function () { show('home'); });
   }).catch(function (e) {
